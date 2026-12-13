@@ -58,15 +58,15 @@ hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")
 -- That file doesn't exist before Noctalia's first start, so fall back to the same colours here.
 -- Keep the exact text require("noctalia"): Noctalia's setup script looks for it and
 -- otherwise appends its own line, which breaks the fallback.
+-- The active border is a lighter bronze than the palette's primary, so it stands out against the dark blue
 local colors = {
-    border_active   = "rgb(85714d)", -- Wits bronze
+    border_active   = "rgb(ad9566)", -- Wits bronze, lightened for contrast
     border_inactive = "rgb(002f4a)", -- Wits dark blue
     shadow          = "rgba(1a1a1aee)",
 }
 do
     local ok, theme = pcall(function() return require("noctalia") end)
     if ok and type(theme) == "table" and theme.colors then
-        colors.border_active   = theme.colors.primary
         colors.border_inactive = theme.colors.surface
     end
 end
@@ -112,7 +112,7 @@ hl.config({
         -- Wobbly windows: windows jelly-wobble when dragged.
         -- Raise intensity for more wobble, damping to settle faster.
         wobble = {
-            enabled   = true,
+            enabled   = false,
             intensity = 0.2,   -- default
             stiffness = 200,   -- default; higher = snappier
             damping   = 12,    -- default; higher = less bounce

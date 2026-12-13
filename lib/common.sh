@@ -13,8 +13,10 @@ deploy_file() {
     local src="$1" dest="$2"
     mkdir -p "$(dirname "$dest")"
     if [[ -f "$dest" ]] && ! cmp -s "$src" "$dest"; then
-        cp -f "$dest" "$dest.bak"
-        echo "Backed up your old $dest to $dest.bak"
+        # dated, so a second re-run does not overwrite the first backup
+        local bak="$dest.$(date +%Y-%m-%d_%H%M%S).bak"
+        cp -f "$dest" "$bak"
+        echo "Backed up your old $dest to $bak"
     fi
     cp -f "$src" "$dest"
 }
@@ -23,16 +25,26 @@ deploy_file() {
 # Downloads, verifies and extracts a .tar.gz into ~/.local/opt
 install_tarball() {
     local label="$1" url="$2" algo="$3" hash="$4"
-    local file
+    local file code
     file="$A4W_TMP/$(basename "$url")"
 
-    # Download servers (Google's especially) sometimes answer "503 busy": report that as a
-    # failed download, not a checksum problem, so students know to just run the script again
-    if ! curl --retry 3 --retry-delay 3 -fLo "$file" "$url"; then
-        error "$label download failed (the server may be busy). Run the script again later to retry."
+    # Report the HTTP code: a retired version (404) never recovers, a busy server (503, 429) does
+    code=$(curl --retry 3 --retry-delay 3 -sSLo "$file" -w '%{http_code}' "$url") || code=000
+    if [[ $code != 2* ]]; then
+        rm -f "$file"
+        case $code in
+            404) error "$label: HTTP 404. The version in lib/ides.sh may be retired: tell the maintainer." ;;
+            503|429) error "$label: HTTP $code, the server is busy. Run the script again later to retry." ;;
+            *) error "$label download failed (HTTP $code). Run the script again later, or tell the maintainer." ;;
+        esac
         return 1
     fi
-    if [[ -z "$hash" ]] || ! echo "$hash  $file" | "${algo}sum" -c -; then
+    if [[ -z "$hash" ]]; then
+        error "$label: no checksum set, refusing to install an unchecked download"
+        rm -f "$file"
+        return 1
+    fi
+    if ! echo "$hash  $file" | "${algo}sum" -c -; then
         error "$label $algo mismatch"
         rm -f "$file"
         return 1

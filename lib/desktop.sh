@@ -19,12 +19,15 @@ setup_autostart() {
     # Other consoles (Ctrl+Alt+F2...) stay plain text logins, to fix things if Hyprland won't start.
     # Start from Arch's default file if there is none, so ~/.bashrc still gets loaded
     [[ -f "$HOME/.bash_profile" ]] || cp /etc/skel/.bash_profile "$HOME/.bash_profile"
-    if ! grep -q 'start-hyprland' "$HOME/.bash_profile"; then
+    # older installs start Hyprland without uwsm: switch that line over on re-runs
+    sed -i 's/exec start-hyprland$/exec uwsm start hyprland.desktop/' "$HOME/.bash_profile"
+    # uwsm starts Hyprland inside a systemd session, so portals and screen sharing get the right environment
+    if ! grep -q 'exec uwsm start hyprland.desktop' "$HOME/.bash_profile"; then
         cat << 'EOF' >> "$HOME/.bash_profile"
 
-# arch4wits: start the desktop after logging in on the first console
+# a4w: start the desktop after logging in on the first console
 if [[ -z $WAYLAND_DISPLAY && $(tty) == /dev/tty1 ]]; then
-    exec start-hyprland
+    exec uwsm start hyprland.desktop
 fi
 EOF
     fi
@@ -32,15 +35,15 @@ EOF
 
 install_about() {
     # "About Arch for Wits" in the app launcher: the disclaimer and credits, opened in a terminal
-    install -Dm644 "$REPO_DIR/CREDITS.md" "$HOME/.local/share/arch4wits/CREDITS.md"
-    write_desktop_entry arch4wits-about "About Arch for Wits" \
-        "kitty --title \"About Arch for Wits\" less $HOME/.local/share/arch4wits/CREDITS.md" \
+    install -Dm644 "$REPO_DIR/CREDITS.md" "$HOME/.local/share/a4w/CREDITS.md"
+    write_desktop_entry a4w-about "About Arch for Wits" \
+        "kitty --title \"About Arch for Wits\" less $HOME/.local/share/a4w/CREDITS.md" \
         help-about "Utility;"
 }
 
 setup_shell() {
-    # prompt and fastfetch live in ~/.config/arch4wits/bashrc (copied by deploy_dotfiles)
-    if ! grep -q 'arch4wits/bashrc' "$HOME/.bashrc" 2>/dev/null; then
-        printf '\n# Arch for Wits: prompt and fastfetch\n[[ -f ~/.config/arch4wits/bashrc ]] && . ~/.config/arch4wits/bashrc\n' >> "$HOME/.bashrc"
+    # prompt and fastfetch live in ~/.config/a4w/bashrc (copied by deploy_dotfiles)
+    if ! grep -q 'a4w/bashrc\|arch4wits/bashrc' "$HOME/.bashrc" 2>/dev/null; then
+        printf '\n# Arch for Wits: prompt and fastfetch\n[[ -f ~/.config/a4w/bashrc ]] && . ~/.config/a4w/bashrc\n' >> "$HOME/.bashrc"
     fi
 }

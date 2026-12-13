@@ -7,7 +7,6 @@ jdk-openjdk
 # Computer Networks
 bind
 tcpdump
-net-tools
 wireshark-qt
 
 # Analysis of Algorithms

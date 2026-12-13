@@ -1,5 +1,6 @@
 # Hyprland desktop
 hyprland
+uwsm # starts Hyprland in a systemd session (see lib/desktop.sh)
 hyprpicker
 hyprshot
 

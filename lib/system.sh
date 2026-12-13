@@ -5,12 +5,9 @@ setup_wireshark() {
     sudo usermod -aG wireshark "$USER"
 }
 
-setup_firefox_policy() {
-    # use the Luciole file picker (system-wide policy; "default" so students can still change it)
-    # never overwrite a policies.json that already exists (ours from an earlier run, or someone else's)
-    if [[ ! -f /etc/firefox/policies/policies.json ]]; then
-        sudo install -Dm644 "$REPO_DIR/system/firefox-policies.json" /etc/firefox/policies/policies.json
-    fi
+setup_video_group() {
+    # the brightness keys (brightnessctl) may only write the backlight for members of this group
+    sudo usermod -aG video "$USER"
 }
 
 setup_bluetooth() {

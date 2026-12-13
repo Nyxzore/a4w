@@ -1,7 +1,7 @@
-// Shown in every new kitty window (see ~/.config/arch4wits/bashrc).
+// Shown in every new kitty window (see ~/.config/a4w/bashrc).
 // Logo: wits.txt, "WITS" in block letters ($1 bronze face, $2 blue shadow); typed text,
 // not the university crest, which is a Wits trademark.
-// Colours: bronze (#85714d) for the logo, name and icons; Faculty of Science blue (#407ec9)
+// Colours: bronze (#ad9566) for the logo, name and icons; Faculty of Science blue (#80aee4)
 // for the host; grey for the divider. Icons need a Nerd Font (JetBrainsMono Nerd Font).
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
@@ -9,7 +9,7 @@
     "type": "file",
     "source": "~/.config/fastfetch/wits.txt",
     "color": {
-      "1": "38;2;133;113;77",
+      "1": "38;2;173;149;102",
       "2": "38;2;64;126;201"
     },
     "padding": {
@@ -21,7 +21,7 @@
   "display": {
     "separator": "  ",
     "color": {
-      "keys": "38;2;133;113;77"
+      "keys": "38;2;173;149;102"
     }
   },
   "modules": [
@@ -29,9 +29,9 @@
     {
       "type": "title",
       "color": {
-        "user": "38;2;133;113;77",
+        "user": "38;2;173;149;102",
         "at": "90",
-        "host": "38;2;64;126;201"
+        "host": "38;2;128;174;228"
       }
     },
     {

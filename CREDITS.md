@@ -20,7 +20,7 @@ named below. Changes: resized to 2560 pixels wide and photo metadata removed.
 
 ## Colours
 
-The colour palette (Wits blue, Wits bronze and the Faculty of Science blue) is taken from the
+The colour palette (Wits blue, Wits bronze and the Faculty of Science blue) is inspired by the
 colours used on wits.ac.za. The Wits name, logo and brand belong to the University; no Wits logo
 is included.
 

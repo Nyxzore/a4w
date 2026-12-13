@@ -1,27 +1,28 @@
 # Pacman packages, read from packages/**/*.txt
 
-# pacman takes its package list from the first mirror. A third-party mirror stuck mid-update
-# serves a stale list and the whole install fails with "404" errors, so put Arch's own mirror
-# (routes to the nearest official one) first. The student's mirrors stay below as fallbacks.
-use_official_mirror() {
-    local mirrorlist=/etc/pacman.d/mirrorlist
-    if ! grep -q '^Server = https://geo.mirror.pkgbuild.com/' "$mirrorlist"; then
-        sudo cp "$mirrorlist" "$mirrorlist.a4w.bak"
-        # shellcheck disable=SC2016 # $repo and $arch are filled in by pacman, not the shell
-        sudo sed -i '1i Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch' "$mirrorlist"
-    fi
-}
-
+# Every list in packages/ is installed for everyone
 install_packages() {
     info "Installing required packages"
-    use_official_mirror
     local lists packages
     mapfile -t lists < <(find "$REPO_DIR/packages" -name '*.txt' | sort)
     mapfile -t packages < <(read_packages "${lists[@]}")
-    # -yy: always fetch a fresh package list, from the mirror now listed first
-    if ! sudo pacman -Syyu --needed "${packages[@]}"; then
+    # an older install image has a stale keyring: refresh it first, or the upgrade fails with "unknown trust"
+    # (this -Sy also refreshes the package list, so the upgrade below does not need -yy)
+    sudo pacman -Sy --needed archlinux-keyring || { error "Could not refresh the keyring. Run this script again later."; exit 1; }
+    if ! sudo pacman -Su --needed "${packages[@]}"; then
         error "Package installation failed. Aborting."
-        error "If you see \"404\" errors above, a mirror is mid-update: run this script again in an hour."
+        error "\"target not found\" means a package name is wrong: tell the maintainer."
+        error "\"404\" errors mean a mirror is mid-update: run this script again in an hour."
         exit 1
+    fi
+}
+
+# The desktop config is Lua, which Hyprland reads from 0.55: say so if the installed one is older
+check_hyprland_version() {
+    local ver mm
+    ver=$(pacman -Q hyprland 2>/dev/null | awk '{print $2}') || return 0
+    mm=${ver%-*}; mm=${mm%.*}
+    if ! printf '0.55\n%s\n' "$mm" | sort -VC; then
+        error "Your Hyprland is $ver, older than 0.55, so the desktop will not load. Run: sudo pacman -Syu, then run this script again."
     fi
 }

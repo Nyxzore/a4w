@@ -1,0 +1,17 @@
+# Arch for Wits shell setup, loaded from ~/.bashrc
+
+source /usr/share/git/completion/git-prompt.sh
+
+# Prompt: folder in light Wits science blue, git branch in light grey, then a bronze ❯. After a
+# failed command it becomes a bold red ✗ ❯, so the error shows by shape, not only colour.
+# Colours are lighter so the text stays readable on the dark background.
+# __git_ps1 builds PS1 itself so branch names can't inject commands.
+_a4w_prompt() {
+    local status=$? arrow='\[\e[38;2;173;149;102m\]❯'
+    (( status )) && arrow='\[\e[1;91m\]✗ ❯'
+    __git_ps1 '\[\e[38;2;128;174;228m\]\w\[\e[0m\]' " ${arrow}\[\e[0m\] " ' \[\e[38;2;184;184;184m\]%s\[\e[0m\]'
+}
+PROMPT_COMMAND=_a4w_prompt
+
+# system summary in each new terminal window (not in VS Code's terminal or text consoles)
+[[ $- == *i* && $TERM == xterm-kitty ]] && fastfetch

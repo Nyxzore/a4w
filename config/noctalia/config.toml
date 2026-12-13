@@ -1,4 +1,4 @@
-# arch4wits defaults. Changes made in Noctalia's settings window go to
+# a4w defaults. Changes made in Noctalia's settings window go to
 # ~/.local/state/noctalia/settings.toml and win over this file.
 
 [theme]
