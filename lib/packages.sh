@@ -1,5 +1,14 @@
 # Pacman packages, read from packages/**/*.txt
 
+# pacman fetches one package at a time unless this is on; Arch's default pacman.conf has it commented out
+enable_parallel_downloads() {
+    local conf=/etc/pacman.conf
+    if sudo grep -q '^#ParallelDownloads' "$conf"; then
+        sudo cp -n "$conf" "$conf.a4w.bak"
+        sudo sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 5/' "$conf"
+    fi
+}
+
 # Every list in packages/ is installed for everyone
 install_packages() {
     info "Installing required packages"

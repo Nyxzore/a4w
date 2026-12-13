@@ -25,37 +25,44 @@ deploy_file() {
 # Downloads, verifies and extracts a .tar.gz into ~/.local/opt
 install_tarball() {
     local label="$1" url="$2" algo="$3" hash="$4"
-    local file code
-    file="$A4W_TMP/$(basename "$url")"
+    local cache="$HOME/.cache/a4w" file code unpacked dir
+    file="$cache/$(basename "$url")"
+    mkdir -p "$cache"
 
-    # Report the HTTP code: a retired version (404) never recovers, a busy server (503, 429) does
-    code=$(curl --retry 3 --retry-delay 3 -sSLo "$file" -w '%{http_code}' "$url") || code=000
-    if [[ $code != 2* ]]; then
+    # the download stays in ~/.cache/a4w, so a re-run after a failure does not fetch it again
+    if [[ -n "$hash" && -f "$file" ]] && echo "$hash  $file" | "${algo}sum" -c --status - 2>/dev/null; then
+        echo "Using the $label download from an earlier run"
+    else
         rm -f "$file"
-        case $code in
-            404) error "$label: HTTP 404. The version in lib/ides.sh may be retired: tell the maintainer." ;;
-            503|429) error "$label: HTTP $code, the server is busy. Run the script again later to retry." ;;
-            *) error "$label download failed (HTTP $code). Run the script again later, or tell the maintainer." ;;
-        esac
-        return 1
-    fi
-    if [[ -z "$hash" ]]; then
-        error "$label: no checksum set, refusing to install an unchecked download"
-        rm -f "$file"
-        return 1
-    fi
-    if ! echo "$hash  $file" | "${algo}sum" -c -; then
-        error "$label $algo mismatch"
-        rm -f "$file"
-        return 1
+        # Report the HTTP code: a retired version (404) never recovers, a busy server (503, 429) does
+        code=$(curl --retry 3 --retry-delay 3 -sSLo "$file" -w '%{http_code}' "$url") || code=000
+        if [[ $code != 2* ]]; then
+            rm -f "$file"
+            case $code in
+                404) error "$label: HTTP 404. The version in lib/ides.sh may be retired: tell the maintainer." ;;
+                503|429) error "$label: HTTP $code, the server is busy. Run the script again later to retry." ;;
+                *) error "$label download failed (HTTP $code). Run the script again later, or tell the maintainer." ;;
+            esac
+            return 1
+        fi
+        if [[ -z "$hash" ]]; then
+            error "$label: no checksum set, refusing to install an unchecked download"
+            rm -f "$file"
+            return 1
+        fi
+        if ! echo "$hash  $file" | "${algo}sum" -c -; then
+            error "$label $algo mismatch"
+            rm -f "$file"
+            return 1
+        fi
     fi
     echo "$algo match, setting up $label"
-    # Unpack in the temp folder, then move into place in one step: an interrupted unpack
-    # must not leave a half-finished folder that later runs mistake for a finished install
-    local unpacked="$A4W_TMP/unpacked"
-    rm -rf "$unpacked" && mkdir -p "$unpacked" "$HOME/.local/opt"
-    tar -xzf "$file" -C "$unpacked" && rm -f "$file" || return 1
-    local dir
+    # Unpack in a fresh temp folder, then move into place in one step: an interrupted unpack
+    # must not leave a half-finished folder that later runs mistake for a finished install.
+    # A fresh folder per call, so two IDEs can be unpacked at the same time.
+    unpacked=$(mktemp -d -p "$A4W_TMP" unpack.XXXXXX)
+    mkdir -p "$HOME/.local/opt"
+    tar -xzf "$file" -C "$unpacked" || return 1
     for dir in "$unpacked"/*; do
         rm -rf "$HOME/.local/opt/${dir##*/}" # leftover of an earlier interrupted install
         mv "$dir" "$HOME/.local/opt/"

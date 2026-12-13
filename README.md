@@ -25,8 +25,13 @@ The install takes 30 minutes to an hour or more and downloads several GB. It upg
 system. Stay nearby: you will be asked for your password and some Y/n questions (press Enter).
 
 ### If the install fails
-Run `cat ~/wits-install.txt`, then open an issue at https://github.com/Nyxzore/a4w/issues and
-paste the last 20 lines. Do not paste passwords.
+If the install stops, the desktop may not be there yet, so there may be no browser or copy and
+paste on this machine. Use another device, such as a phone:
+1. Take a photo of the red error lines on the screen.
+2. If you want more detail, run `tail -n 20 ~/wits-install.txt` and take a photo of that too.
+3. Open an issue at https://github.com/Nyxzore/a4w/issues and attach the photos.
+
+Do not include passwords in the photos.
 
 ## After install
 1. Reboot (type `reboot`).
