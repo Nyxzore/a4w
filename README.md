@@ -27,9 +27,8 @@ system. Stay nearby: you will be asked for your password and some Y/n questions 
 ### If the install fails
 If the install stops, the desktop may not be there yet, so there may be no browser or copy and
 paste on this machine. Use another device, such as a phone:
-1. Take a photo of the red error lines on the screen.
-2. If you want more detail, run `tail -n 20 ~/wits-install.txt` and take a photo of that too.
-3. Open an issue at https://github.com/Nyxzore/a4w/issues and attach the photos.
+1. Take a photo of the red error lines on the screen. Scroll up first if the error is not at the bottom.
+2. Open an issue at https://github.com/Nyxzore/a4w/issues and attach the photo.
 
 Do not include passwords in the photos.
 

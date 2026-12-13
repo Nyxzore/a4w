@@ -14,11 +14,6 @@ mkdir -p "$HOME/.local/opt"
 A4W_TMP="$(mktemp -d -p "$HOME/.local/opt" .a4w-tmp.XXXXXX)"
 trap 'rm -rf "$A4W_TMP"' EXIT
 
-# append, so a re-run keeps the error from the run before it
-LOG_FILE="$HOME/wits-install.txt"
-exec > >(tee -a "$LOG_FILE") 2>&1
-echo "===== a4w install, $(date) ====="
-
 for lib in "$REPO_DIR"/lib/*.sh; do
     # shellcheck source=/dev/null
     source "$lib"
@@ -58,7 +53,7 @@ wait "$eclipse_pid" || failed+=("Eclipse")
 cat "$ide_logs/eclipse.log"
 
 if ((${#failed[@]})); then
-    error "Finished with problems: ${failed[*]}. Run bash install.sh again. Log: $LOG_FILE"
+    error "Finished with problems: ${failed[*]}. Run bash install.sh again, and send a photo of the red lines above if it keeps failing."
     exit 1
 fi
 # the downloads were only kept in case of a failure: free the disk space now

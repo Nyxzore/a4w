@@ -35,10 +35,12 @@ install_tarball() {
     else
         rm -f "$file"
         # Report the HTTP code: a retired version (404) never recovers, a busy server (503, 429) does
-        code=$(curl --retry 3 --retry-delay 3 -sSLo "$file" -w '%{http_code}' "$url") || code=000
+        # --retry-all-errors: also retry dropped connections, which plain --retry skips
+        code=$(curl --retry 3 --retry-delay 3 --retry-all-errors -sSLo "$file" -w '%{http_code}' "$url") || code=000
         if [[ $code != 2* ]]; then
             rm -f "$file"
             case $code in
+                000) error "$label: could not connect (the connection dropped or there is no internet). Run the script again to retry." ;;
                 404) error "$label: HTTP 404. The version in lib/ides.sh may be retired: tell the maintainer." ;;
                 503|429) error "$label: HTTP $code, the server is busy. Run the script again later to retry." ;;
                 *) error "$label download failed (HTTP $code). Run the script again later, or tell the maintainer." ;;
