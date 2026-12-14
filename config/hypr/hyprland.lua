@@ -58,10 +58,9 @@ hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")
 -- That file doesn't exist before Noctalia's first start, so fall back to the same colours here.
 -- Keep the exact text require("noctalia"): Noctalia's setup script looks for it and
 -- otherwise appends its own line, which breaks the fallback.
--- The active border is a lighter bronze than the palette's primary, so it stands out against the dark blue
 local colors = {
-    border_active   = "rgb(ad9566)", -- Wits bronze, lightened for contrast
-    border_inactive = "rgb(002f4a)", -- Wits dark blue
+    border_active   = "rgb(917248)", -- Wits gold
+    border_inactive = "rgb(043673)", -- Wits blue
     shadow          = "rgba(1a1a1aee)",
 }
 do
@@ -156,8 +155,7 @@ hl.config({
         preserve_split = true,
     },
     misc = {
-        -- No built-in anime wallpaper/logo flashing at login before
-        -- Noctalia draws the real one: just this plain colour.
+        -- Plain background colour shown at login, until Noctalia draws the wallpaper.
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
         background_color        = 0x000000,

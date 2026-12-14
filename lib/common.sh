@@ -13,7 +13,7 @@ deploy_file() {
     local src="$1" dest="$2"
     mkdir -p "$(dirname "$dest")"
     if [[ -f "$dest" ]] && ! cmp -s "$src" "$dest"; then
-        # dated, so a second re-run does not overwrite the first backup
+        # timestamped, so backups from repeated runs are all kept
         local bak="$dest.$(date +%Y-%m-%d_%H%M%S).bak"
         cp -f "$dest" "$bak"
         echo "Backed up your old $dest to $bak"

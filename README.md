@@ -68,11 +68,15 @@ The desktop's colours are inspired by the colours used on wits.ac.za. The palett
 
 | Colour | Hex | Used for |
 |---|---|---|
-| Wits dark blue | `#002f4a` | desktop and terminal background |
-| Wits bronze (light) | `#ad9566` | prompt arrow, logo, active window border |
-| Faculty of Science blue (light) | `#80aee4` | current folder in the prompt |
+| Wits blue | `#043673` | desktop and terminal background |
+| Wits gold | `#917248` | logo, active window border, buttons |
+| Wits bronze (light) | `#ad9566` | prompt arrow, fastfetch labels (kept lighter so text is readable) |
+| Faculty of Science blue (light) | `#80aee4` | current folder in the prompt, fastfetch host |
 | Grey | `#b8b8b8` | git branch in the prompt |
 | Error red | `#ff8b76` | the failed-command arrow (`✗ ❯`) |
+
+The blue and gold are the values from a published listing of Wits colours. That listing says
+they are close approximations, not the official brand specification.
 
 ## Credits
 

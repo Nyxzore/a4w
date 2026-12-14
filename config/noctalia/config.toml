@@ -4,7 +4,7 @@
 [theme]
 mode           = "dark"
 source         = "custom"
-custom_palette = "Wits" # palettes/Wits.json: the colours wits.ac.za uses (blue, bronze, Faculty of Science blue)
+custom_palette = "Wits" # palettes/Wits.json: the Wits colour palette
 
 [theme.templates]
 enable_builtin_templates = true
@@ -16,7 +16,7 @@ builtin_ids = ["hyprland", "kitty", "luciole", "gtk3", "gtk4"]
 directory = "~/Pictures/wallpapers"
 
 [wallpaper.default]
-path = "~/Pictures/wallpapers/great-hall-night.jpg"
+path = "~/Pictures/wallpapers/great-hall-trees.jpg"
 
 [shell]
 polkit_agent = true # password pop-ups for apps that need admin rights

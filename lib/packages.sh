@@ -16,7 +16,7 @@ install_packages() {
     mapfile -t lists < <(find "$REPO_DIR/packages" -name '*.txt' | sort)
     mapfile -t packages < <(read_packages "${lists[@]}")
     # an older install image has a stale keyring: refresh it first, or the upgrade fails with "unknown trust"
-    # (this -Sy also refreshes the package list, so the upgrade below does not need -yy)
+    # the -Sy above already refreshes the package list, so the upgrade below uses only -Su
     sudo pacman -Sy --needed archlinux-keyring || { error "Could not refresh the keyring. Run this script again later."; exit 1; }
     if ! sudo pacman -Su --needed "${packages[@]}"; then
         error "Package installation failed. Aborting."
@@ -26,7 +26,7 @@ install_packages() {
     fi
 }
 
-# The desktop config is Lua, which Hyprland reads from 0.55: say so if the installed one is older
+# The desktop config is Lua, which Hyprland 0.55 and newer reads; this warns when an older version is installed
 check_hyprland_version() {
     local ver mm
     ver=$(pacman -Q hyprland 2>/dev/null | awk '{print $2}') || return 0

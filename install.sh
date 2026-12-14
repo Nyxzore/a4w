@@ -25,8 +25,8 @@ info "This takes 30 minutes to an hour or more and downloads several GB. Stay ne
 
 failed=()
 
-# The IDE downloads don't depend on pacman, so they run in the background while the packages install.
-# Their output goes to a log, shown when each one finishes. Stop them if the script exits early.
+# The IDE installs don't depend on pacman, so they run in the background while the packages install.
+# Each one writes its output to a temporary file, printed when it finishes. Stopped if the script exits early.
 ide_logs="$A4W_TMP/ide-logs"
 mkdir -p "$ide_logs"
 install_android_studio >"$ide_logs/android-studio.log" 2>&1 & as_pid=$!
@@ -41,6 +41,7 @@ setup_video_group         # lib/system.sh (brightness keys)
 setup_bluetooth
 
 deploy_dotfiles           # lib/desktop.sh
+setup_folders             # lib/desktop.sh (Documents, Downloads, Pictures in Luciole's sidebar)
 setup_autostart
 setup_shell
 install_about
@@ -56,6 +57,6 @@ if ((${#failed[@]})); then
     error "Finished with problems: ${failed[*]}. Run bash install.sh again, and send a photo of the red lines above if it keeps failing."
     exit 1
 fi
-# the downloads were only kept in case of a failure: free the disk space now
+# cached IDE downloads are only needed to retry a failed run: remove them after success
 rm -rf "$HOME/.cache/a4w"
 info "Welcome to Computer Science! Reboot now (see the README, \"After install\")."

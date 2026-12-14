@@ -41,6 +41,17 @@ install_about() {
         help-about "Utility;"
 }
 
+setup_folders() {
+    # the usual folders, also listed in Luciole's sidebar (GTK's bookmark file, read by Luciole)
+    mkdir -p "$HOME/Documents" "$HOME/Downloads" "$HOME/Pictures/wallpapers"
+    local bm="$HOME/.config/gtk-3.0/bookmarks" dir
+    mkdir -p "$(dirname "$bm")"
+    touch "$bm"
+    for dir in Documents Downloads Pictures; do
+        grep -qxF "file://$HOME/$dir" "$bm" || echo "file://$HOME/$dir" >> "$bm"
+    done
+}
+
 setup_shell() {
     # prompt and fastfetch live in ~/.config/a4w/bashrc (copied by deploy_dotfiles)
     if ! grep -q 'a4w/bashrc\|arch4wits/bashrc' "$HOME/.bashrc" 2>/dev/null; then
