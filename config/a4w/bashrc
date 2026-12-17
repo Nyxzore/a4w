@@ -14,4 +14,5 @@ _a4w_prompt() {
 PROMPT_COMMAND=_a4w_prompt
 
 # system summary in each new terminal window (not in VS Code's terminal or text consoles)
-[[ $- == *i* && $TERM == xterm-kitty ]] && fastfetch
+# an if, not &&: a false test would leave status 1 and the first prompt would show the red ✗
+if [[ $- == *i* && $TERM == xterm-kitty ]]; then fastfetch; fi

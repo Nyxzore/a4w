@@ -25,13 +25,3 @@ install_packages() {
         exit 1
     fi
 }
-
-# The desktop config is Lua, which Hyprland 0.55 and newer reads; this warns when an older version is installed
-check_hyprland_version() {
-    local ver mm
-    ver=$(pacman -Q hyprland 2>/dev/null | awk '{print $2}') || return 0
-    mm=${ver%-*}; mm=${mm%.*}
-    if ! printf '0.55\n%s\n' "$mm" | sort -VC; then
-        error "Your Hyprland is $ver, older than 0.55, so the desktop will not load. Run: sudo pacman -Syu, then run this script again."
-    fi
-}

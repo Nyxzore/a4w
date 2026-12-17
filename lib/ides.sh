@@ -25,6 +25,8 @@ install_eclipse() {
     local icon
 
     info "Installing Eclipse"
+    # Eclipse later moves older releases to archive.eclipse.org: use that once download.eclipse.org drops it
+    curl -sfIL "$url" >/dev/null || url=${url/download.eclipse.org/archive.eclipse.org}
     if [[ ! -x "$dir/eclipse" ]]; then
         install_tarball "Eclipse" "$url" sha512 "$sha512" || return 1
     fi

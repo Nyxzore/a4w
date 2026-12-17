@@ -4,14 +4,15 @@
 deploy_dotfiles() {
     # config/ mirrors ~/.config: every file in it is copied to the same place there
     info "Copying config files"
-    local src
+    local src rc=0
     while IFS= read -r -d '' src; do
-        deploy_file "$src" "$HOME/.config/${src#"$REPO_DIR/config/"}"
+        deploy_file "$src" "$HOME/.config/${src#"$REPO_DIR/config/"}" || rc=1
     done < <(find "$REPO_DIR/config" -type f -print0)
 
     # the folder Noctalia's wallpaper picker (ALT+W) shows (see config/noctalia/config.toml)
     mkdir -p "$HOME/Pictures/wallpapers"
-    cp "$REPO_DIR"/assets/wallpapers/*.jpg "$HOME/Pictures/wallpapers/"
+    cp "$REPO_DIR"/assets/wallpapers/*.jpg "$HOME/Pictures/wallpapers/" || rc=1
+    return $rc
 }
 
 setup_autostart() {
