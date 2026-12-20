@@ -5,6 +5,8 @@
 > colours of wits.ac.za; the Wits name, logo and brand belong to the University, and no Wits logo
 > is included.
 
+![The Arch for Wits desktop](assets/screenshot.png)
+
 ## Setup
 To set this up make sure you are not signed in as root user but as a user with sudo privileges. 
 
