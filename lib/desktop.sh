@@ -37,9 +37,10 @@ EOF
 install_about() {
     # App launcher entry that shows the disclaimer and credits in a terminal
     install -Dm644 "$REPO_DIR/CREDITS.md" "$HOME/.local/share/a4w/CREDITS.md"
+    install -Dm644 "$REPO_DIR/assets/a4w.svg" "$HOME/.local/share/a4w/a4w.svg"
     write_desktop_entry a4w-about "About Arch for Wits" \
         "kitty --title \"About Arch for Wits\" less $HOME/.local/share/a4w/CREDITS.md" \
-        help-about "Utility;"
+        "$HOME/.local/share/a4w/a4w.svg" "Utility;"
 }
 
 setup_folders() {
