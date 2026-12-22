@@ -24,12 +24,40 @@ bash a4w/install.sh
 ```
 
 The install takes 30 minutes to an hour or more and downloads several GB. It upgrades the whole
-system. Stay nearby: you will be asked for your password and some Y/n questions (press Enter).
+system. Stay nearby: you will be asked for your password and some questions. Press
+Enter to accept the default, but type `y` if it asks to remove a conflicting package.
 
 ## After install
 1. Reboot (type `reboot`).
 2. At the text login on the first screen, log in with your username and password. The desktop
    starts by itself; there is no graphical login screen.
+
+## Keyboard shortcuts
+
+SUPER is the ⊞ (Windows) key. Press SUPER+/ on the desktop to see this list.
+
+| Keys | Action |
+|---|---|
+| SUPER (tap) or SUPER+R | Open the app launcher |
+| SUPER+T or SUPER+Return | Open a terminal |
+| SUPER+E | Open the file manager |
+| SUPER+Q | Close the window |
+| SUPER+F | Toggle fullscreen |
+| SUPER+V | Toggle floating |
+| ALT+Tab | Switch windows |
+| SUPER+arrow keys | Move between windows |
+| SUPER+1 to SUPER+0 | Switch workspace (add SHIFT to move the window there) |
+| SUPER+S | Copy a screenshot of an area |
+| SUPER+W | Choose a wallpaper |
+| SUPER+L | Lock the screen |
+| SUPER+P | Power menu |
+| SUPER+/ | Show the shortcut list |
+
+## Installing more software
+Use `sudo pacman -S <name>` for packages in the Arch repositories. For anything else, `yay` is
+installed: `yay <search words>` searches the Arch repositories and the AUR, and `yay` on its own
+updates everything. AUR packages are uploaded by users and not checked by Arch, so only install ones
+you trust. Do not run `yay` with `sudo`.
 
 ## Choosing a faster mirror
 The installer does not change your mirror list. To pick mirrors near you, see the Arch wiki
@@ -45,4 +73,4 @@ page on reflector: https://wiki.archlinux.org/title/Mirrors
 - **Licence:** code under the MIT licence (see [LICENSE](LICENSE)); wallpapers under CC BY-SA 4.0.
 
 Full credits, with links and licences, are in [CREDITS.md](CREDITS.md). On an installed system they
-are in the app launcher (⊞+R) under "About Arch for Wits".
+are in the app launcher (SUPER+R) under "About Arch for Wits".
