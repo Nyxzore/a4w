@@ -1,5 +1,14 @@
 # Packages, read from packages/**/*.txt (pacman) and packages/aur.txt (yay)
 
+# Puts the official Johannesburg mirror first; the existing mirrors stay below it as fallbacks.
+# The backup also marks this step as done, so later runs keep any changes the user makes to the list.
+set_mirror() {
+    local list=/etc/pacman.d/mirrorlist
+    [[ -e "$list.a4w-backup" ]] && return 0
+    info "Using the Johannesburg mirror for downloads"
+    sudo sed -i.a4w-backup '1i Server = https://johannesburg.mirror.pkgbuild.com/$repo/os/$arch' "$list"
+}
+
 # Installs every list in packages/ except aur.txt
 install_packages() {
     info "Installing required packages"
@@ -34,6 +43,33 @@ install_yay() {
     yay --version
 }
 
+# Downloads the sources of packages/aur.txt into yay's cache, where install_aur_packages reuses them.
+# Runs in the background during the other steps: --verifysource needs neither sudo nor the pacman lock.
+fetch_aur_sources() {
+    local packages pkg dir
+    mapfile -t packages < <(read_packages "$REPO_DIR/packages/aur.txt")
+    for pkg in "${packages[@]}"; do
+        pacman -Q "$pkg" >/dev/null 2>&1 && continue
+        dir="${XDG_CACHE_HOME:-$HOME/.cache}/yay/$pkg"
+        {
+            [[ -d "$dir/.git" ]] || git clone "https://aur.archlinux.org/$pkg.git" "$dir"
+            cd "$dir" && git pull --ff-only && makepkg --verifysource
+        } &
+    done
+    wait
+}
+
+# Shows the amount downloaded until fetch_aur_sources ends. Failed downloads are retried by yay.
+wait_for_aur_sources() {
+    kill -0 "$1" 2>/dev/null || return 0
+    info "Waiting for the Android Studio and Eclipse downloads"
+    while kill -0 "$1" 2>/dev/null; do
+        printf '\r%s downloaded ' "$(du -sh "${XDG_CACHE_HOME:-$HOME/.cache}/yay" 2>/dev/null | cut -f1)"
+        sleep 2
+    done
+    echo
+}
+
 # Installs each package in packages/aur.txt separately, so one failure does not stop the others
 install_aur_packages() {
     local packages pkg rc=0
@@ -42,7 +78,8 @@ install_aur_packages() {
         info "Installing $pkg from the AUR"
         # PKGEXT=.pkg.tar disables package compression, which is slow for large packages.
         # --cleanafter removes the build files, which use several GB.
-        if ! PKGEXT=.pkg.tar yay -S --needed --noconfirm --cleanafter "$pkg"; then
+        # The --answer options skip yay's build menus.
+        if ! PKGEXT=.pkg.tar yay -S --needed --noconfirm --cleanafter --answerclean None --answerdiff None "$pkg"; then
             error "Could not install $pkg. Run the script again later, or tell the maintainer."
             rc=1
         fi

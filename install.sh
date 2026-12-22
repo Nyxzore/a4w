@@ -28,8 +28,15 @@ failed=()
 # Refresh the cached sudo credentials every minute to avoid repeated password prompts
 while sleep 60 && kill -0 "$$"; do sudo -n -v; done >/dev/null 2>&1 & sudo_pid=$!
 # pkill -P also stops the loop's sleep process
-trap 'pkill -P "$sudo_pid"; kill "$sudo_pid" 2>/dev/null; rm -rf "$A4W_TMP"' EXIT
+# The negative PID stops fetch_aur_sources with all its child processes
+trap 'pkill -P "$sudo_pid"; kill "$sudo_pid" 2>/dev/null; kill -- "-$fetch_pid" 2>/dev/null; rm -rf "$A4W_TMP"' EXIT
 
+# setsid gives the background job its own process group, which the EXIT trap uses to stop it
+export REPO_DIR
+export -f read_packages fetch_aur_sources
+setsid bash -c fetch_aur_sources >"$A4W_TMP/aur-fetch.log" 2>&1 & fetch_pid=$!
+
+set_mirror        || failed+=("Johannesburg mirror")  # lib/packages.sh
 install_packages          # lib/packages.sh (exits if pacman fails)
 install_yay       || failed+=("yay")                # lib/packages.sh
 setup_wireshark   || failed+=("Wireshark group")    # lib/system.sh
@@ -43,7 +50,8 @@ install_about   || failed+=("About entry")         # lib/desktop.sh
 
 setup_postgres  || failed+=("PostgreSQL")          # lib/postgres.sh
 
-# Runs last because the IDEs are large downloads that no other step depends on
+# Runs last because the IDEs are large and no other step depends on them
+wait_for_aur_sources "$fetch_pid"
 install_aur_packages || failed+=("AUR packages (Android Studio or Eclipse)")  # lib/packages.sh
 
 if ((${#failed[@]})); then

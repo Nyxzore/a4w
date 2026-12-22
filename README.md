@@ -59,9 +59,17 @@ installed: `yay <search words>` searches the Arch repositories and the AUR, and 
 updates everything. AUR packages are uploaded by users and not checked by Arch, so only install ones
 you trust. Do not run `yay` with `sudo`.
 
-## Choosing a faster mirror
-The installer does not change your mirror list. To pick mirrors near you, see the Arch wiki
-page on reflector: https://wiki.archlinux.org/title/Mirrors
+## Download mirror
+The installer puts the official Arch mirror in Johannesburg first in `/etc/pacman.d/mirrorlist`.
+Your existing mirrors stay below it as fallbacks, and the original list is saved as
+`/etc/pacman.d/mirrorlist.a4w-backup`. If you are not in South Africa, see the Arch wiki page on
+mirrors to pick closer ones: https://wiki.archlinux.org/title/Mirrors
+
+To restore the original list:
+
+```bash
+sudo cp /etc/pacman.d/mirrorlist.a4w-backup /etc/pacman.d/mirrorlist
+```
 
 ## Credits
 
