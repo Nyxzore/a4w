@@ -58,4 +58,4 @@ if ((${#failed[@]})); then
     error "Finished with problems: ${failed[*]}. Run bash install.sh again, and send a photo of the red lines above if it keeps failing."
     exit 1
 fi
-info "Welcome to Computer Science! Reboot now (see the README, \"After install\")."
+info "Welcome to Computer Science! Type reboot, then log in and the desktop will start by itself."
