@@ -2,4 +2,4 @@
 
 # Mobile Computing
 android-studio
-eclipse-java-bin # not eclipse-java, which is no longer updated
+eclipse-java-bin # maintained replacement for eclipse-java

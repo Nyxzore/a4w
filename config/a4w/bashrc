@@ -13,5 +13,5 @@ _a4w_prompt() {
 PROMPT_COMMAND=_a4w_prompt
 
 # System summary in new kitty windows only, not in VS Code's terminal or text consoles.
-# Uses if instead of &&, because a false test would leave status 1 and show an error in the first prompt.
+# An if statement returns 0 when the test is false, so the first prompt does not show an error.
 if [[ $- == *i* && $TERM == xterm-kitty ]]; then fastfetch; fi

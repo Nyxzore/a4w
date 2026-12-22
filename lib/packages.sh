@@ -19,26 +19,29 @@ install_packages() {
 }
 
 # Installs yay, an AUR helper, for packages that are not in the Arch repositories.
-# yay-bin is the prebuilt version: building yay itself would download the whole Go toolchain.
+# yay-bin is the prebuilt version and does not require the Go toolchain.
 install_yay() {
-    # Run yay rather than look for it: after a pacman upgrade an old build can stop working
+    # Running yay also detects a build broken by a pacman upgrade
     yay --version >/dev/null 2>&1 && return 0
     info "Installing yay (AUR helper)"
     local dir="$A4W_TMP/yay-bin"
     git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$dir" || return 1
-    # Subshell, so the installer's working directory does not change
-    (cd "$dir" && makepkg -si --noconfirm) || return 1
+    # Subshell keeps the installer's working directory unchanged
+    (cd "$dir" && PKGDEST="$dir" makepkg) || return 1
+    # Installed with sudo directly because makepkg -i ignores cached sudo credentials.
+    # The pattern excludes the yay-bin-debug package.
+    sudo pacman -U --noconfirm "$dir"/yay-bin-[0-9]*.pkg.tar* || return 1
     yay --version
 }
 
-# Installs packages/aur.txt one at a time, so one failure does not stop the others
+# Installs each package in packages/aur.txt separately, so one failure does not stop the others
 install_aur_packages() {
     local packages pkg rc=0
     mapfile -t packages < <(read_packages "$REPO_DIR/packages/aur.txt")
     for pkg in "${packages[@]}"; do
         info "Installing $pkg from the AUR"
-        # PKGEXT=.pkg.tar skips compressing the package, which is slow for the IDEs and only undone again.
-        # --cleanafter deletes the build files, which take several GB.
+        # PKGEXT=.pkg.tar disables package compression, which is slow for large packages.
+        # --cleanafter removes the build files, which use several GB.
         if ! PKGEXT=.pkg.tar yay -S --needed --noconfirm --cleanafter "$pkg"; then
             error "Could not install $pkg. Run the script again later, or tell the maintainer."
             rc=1
@@ -48,8 +51,8 @@ install_aur_packages() {
     return $rc
 }
 
-# Earlier versions of this installer put the IDEs in ~/.local/opt. Their launchers would hide the
-# ones from the AUR packages, so remove each launcher once its package is installed.
+# Removes launchers created by v1.0, which installed the IDEs in ~/.local/opt. They take precedence
+# over the launchers from the AUR packages.
 remove_old_ide_launchers() {
     local pkg name entry
     for pkg in android-studio eclipse-java-bin; do

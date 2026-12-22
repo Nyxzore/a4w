@@ -19,16 +19,16 @@ path = "~/Pictures/wallpapers/great-hall-trees.jpg"
 
 [shell]
 polkit_agent = true # password prompts for apps that need admin rights
-# The first-login setup window can replace the Wits colours but not restore them
+# Disables the first-login setup window, which does not support custom palettes
 setup_wizard_enabled = false
 
-# By default these panels attach to the bar and copy its background, which is transparent below
+# Attached panels inherit the bar's transparent background, so these panels are floating
 [shell.panel]
 control_center_placement = "floating"
 wallpaper_placement      = "floating"
 session_placement        = "floating"
 
-# Transparent bar with three floating pills, in line with the window edges
+# Transparent bar with three floating widget groups, aligned with the window edges
 [bar.default]
 margin_edge        = 8
 margin_ends        = 12 # same as gaps_out in hyprland.lua
@@ -60,7 +60,7 @@ fill    = "surface"
 opacity = 0.88
 padding = 10.0
 
-# Defining any idle behaviour disables Noctalia's built-in ones, so all three are set here
+# Defining any idle behaviour disables Noctalia's defaults, so all three are defined here
 [idle.behavior.lock]
 timeout = 300
 action  = "lock"
