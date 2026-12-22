@@ -2,10 +2,9 @@
 
 source /usr/share/git/completion/git-prompt.sh
 
-# Prompt: folder in light Wits science blue, git branch in light grey, then a bronze ❯. After a
-# failed command it becomes a bold red ✗ ❯, so the error shows by shape, not only colour.
-# Colours are lighter so the text stays readable on the dark background.
-# __git_ps1 builds PS1 itself so branch names can't inject commands.
+# Prompt: folder in light Faculty of Science blue, git branch in light grey, then a bronze ❯.
+# After a failed command the arrow becomes a bold red ✗ ❯, so errors do not rely on colour alone.
+# __git_ps1 sets PS1 itself, which prevents branch names from injecting commands.
 _a4w_prompt() {
     local status=$? arrow='\[\e[38;2;173;149;102m\]❯'
     (( status )) && arrow='\[\e[1;91m\]✗ ❯'
@@ -13,6 +12,6 @@ _a4w_prompt() {
 }
 PROMPT_COMMAND=_a4w_prompt
 
-# system summary in each new terminal window (not in VS Code's terminal or text consoles)
-# an if, not &&: a false test would leave status 1 and the first prompt would show the red ✗
+# System summary in new kitty windows only, not in VS Code's terminal or text consoles.
+# Uses if instead of &&, because a false test would leave status 1 and show an error in the first prompt.
 if [[ $- == *i* && $TERM == xterm-kitty ]]; then fastfetch; fi

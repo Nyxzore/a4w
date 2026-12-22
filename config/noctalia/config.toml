@@ -1,15 +1,14 @@
-# a4w defaults. Changes made in Noctalia's settings window go to
-# ~/.local/state/noctalia/settings.toml and win over this file.
+# Arch for Wits defaults. Changes made in Noctalia's settings window are saved to
+# ~/.local/state/noctalia/settings.toml, which overrides this file.
 
 [theme]
 mode           = "dark"
 source         = "custom"
-custom_palette = "Wits" # palettes/Wits.json: the Wits colour palette
+custom_palette = "Wits" # palettes/Wits.json
 
 [theme.templates]
 enable_builtin_templates = true
-# hyprland: window borders; kitty: terminal colours (fastfetch uses them); luciole: file manager;
-# gtk3/gtk4: GTK apps and dialogs
+# hyprland: window borders; kitty: terminal colours; luciole: file manager; gtk3/gtk4: GTK apps
 builtin_ids = ["hyprland", "kitty", "luciole", "gtk3", "gtk4"]
 
 [wallpaper]
@@ -19,9 +18,49 @@ directory = "~/Pictures/wallpapers"
 path = "~/Pictures/wallpapers/great-hall-trees.jpg"
 
 [shell]
-polkit_agent = true # password pop-ups for apps that need admin rights
+polkit_agent = true # password prompts for apps that need admin rights
+# The first-login setup window can replace the Wits colours but not restore them
+setup_wizard_enabled = false
 
-# Defining any idle behavior turns off Noctalia's built-in ones, so all three are set here
+# By default these panels attach to the bar and copy its background, which is transparent below
+[shell.panel]
+control_center_placement = "floating"
+wallpaper_placement      = "floating"
+session_placement        = "floating"
+
+# Transparent bar with three floating pills, in line with the window edges
+[bar.default]
+margin_edge        = 8
+margin_ends        = 12 # same as gaps_out in hyprland.lua
+padding            = 0
+background_opacity = 0.0
+shadow             = false
+start  = ["group:left"]
+center = ["group:middle"]
+end    = ["group:right"]
+
+[[bar.default.capsule_group]]
+id      = "left"
+members = ["launcher", "wallpaper", "workspaces"]
+fill    = "surface"
+opacity = 0.88
+padding = 10.0
+
+[[bar.default.capsule_group]]
+id      = "middle"
+members = ["clock"]
+fill    = "surface"
+opacity = 0.88
+padding = 14.0
+
+[[bar.default.capsule_group]]
+id      = "right"
+members = ["media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "battery", "control-center", "session"]
+fill    = "surface"
+opacity = 0.88
+padding = 10.0
+
+# Defining any idle behaviour disables Noctalia's built-in ones, so all three are set here
 [idle.behavior.lock]
 timeout = 300
 action  = "lock"
@@ -38,4 +77,4 @@ action  = "lock_and_suspend"
 enabled = true
 
 [shell.window_switcher]
-style = "grid" # ALT+Tab: all open windows as a grid of live previews
+style = "grid" # ALT+Tab shows open windows as a grid of previews
