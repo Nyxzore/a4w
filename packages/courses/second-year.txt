@@ -1,7 +1,7 @@
 # Database Fundamentals (set up by lib/postgres.sh)
 postgresql
 
-# Mobile Computing (Eclipse and Android Studio are installed by lib/ides.sh)
+# Mobile Computing (Eclipse and Android Studio are in packages/aur.txt)
 jdk-openjdk
 
 # Computer Networks

@@ -1,14 +1,16 @@
 # Hyprland desktop
 hyprland
-uwsm # starts Hyprland in a systemd session (see lib/desktop.sh)
+uwsm # runs Hyprland in a systemd session (see lib/desktop.sh)
 hyprpicker
 hyprshot
+jq # used by the shortcut list (config/a4w/shortcuts.sh)
 
 # Noctalia: bar, launcher, notifications, wallpaper, colours, lock screen, idle, password pop-ups
 noctalia
-upower # battery and power profiles in the bar
-bluez # Bluetooth (Noctalia's Bluetooth panel talks to it)
-bluez-utils # bluetoothctl
+upower # battery status in the bar
+power-profiles-daemon # power profiles in the bar
+bluez # Bluetooth service, used by Noctalia's Bluetooth panel
+bluez-utils # provides bluetoothctl
 
 kitty
 luciole # file manager
@@ -16,7 +18,7 @@ xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland # screen sharing
 
 noto-fonts
-ttf-jetbrains-mono-nerd # terminal font, with the icons fastfetch uses
+ttf-jetbrains-mono-nerd # terminal font, includes the icons used by fastfetch
 noto-fonts-emoji
 fastfetch
 firefox

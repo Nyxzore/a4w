@@ -1,5 +1,7 @@
 # Scientific Computing (I|II)
 jupyter-notebook
+python-numpy
+python-matplotlib
 
 # Mathematical Methods and Modelling (I|II)
 

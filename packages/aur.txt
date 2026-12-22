@@ -1,0 +1,5 @@
+# AUR packages, installed with yay by install_aur_packages in lib/packages.sh
+
+# Mobile Computing
+android-studio
+eclipse-java-bin # not eclipse-java, which is no longer updated

@@ -1,10 +1,11 @@
-# System packages: one package per line, "#" starts a comment
+# System packages. One package per line; "#" starts a comment.
 sof-firmware
 base-devel
+git # also needed to install yay
 curl
 openssh
 unzip
-less # the About Arch for Wits entry opens CREDITS.md with less
+less # displays CREDITS.md for the "About Arch for Wits" entry
 brightnessctl
 
 # Audio

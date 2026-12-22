@@ -1,28 +1,28 @@
-# Hyprland desktop: dotfiles and the wallpapers
-# Wallpaper, colours, lock screen and idle: config/noctalia/config.toml
+# Hyprland desktop: config files, wallpapers, autostart, folders and shell prompt.
+# Wallpaper, colour, lock screen and idle settings are in config/noctalia/config.toml.
 
 deploy_dotfiles() {
-    # config/ mirrors ~/.config: every file in it is copied to the same place there
+    # config/ mirrors ~/.config: each file is copied to the same relative path
     info "Copying config files"
     local src rc=0
     while IFS= read -r -d '' src; do
         deploy_file "$src" "$HOME/.config/${src#"$REPO_DIR/config/"}" || rc=1
     done < <(find "$REPO_DIR/config" -type f -print0)
 
-    # the folder Noctalia's wallpaper picker (ALT+W) shows (see config/noctalia/config.toml)
+    # Folder used by Noctalia's wallpaper picker (SUPER+W), set in config/noctalia/config.toml
     mkdir -p "$HOME/Pictures/wallpapers"
     cp "$REPO_DIR"/assets/wallpapers/*.jpg "$HOME/Pictures/wallpapers/" || rc=1
     return $rc
 }
 
 setup_autostart() {
-    # No login screen is installed: logging in on the first text console (tty1) starts Hyprland.
-    # Other consoles (Ctrl+Alt+F2...) stay plain text logins, to fix things if Hyprland won't start.
-    # Start from Arch's default file if there is none, so ~/.bashrc still gets loaded
+    # There is no graphical login screen: logging in on tty1 starts Hyprland. The other consoles
+    # (Ctrl+Alt+F2 and up) remain text logins for recovery.
+    # Arch's default .bash_profile is used if none exists, because it loads ~/.bashrc.
     [[ -f "$HOME/.bash_profile" ]] || cp /etc/skel/.bash_profile "$HOME/.bash_profile"
-    # older installs start Hyprland without uwsm: switch that line over on re-runs
+    # Migrate installs from before uwsm was used
     sed -i 's/exec start-hyprland$/exec uwsm start hyprland.desktop/' "$HOME/.bash_profile"
-    # uwsm starts Hyprland inside a systemd session, so portals and screen sharing get the right environment
+    # uwsm runs Hyprland in a systemd session, which gives portals and screen sharing the correct environment
     if ! grep -q 'exec uwsm start hyprland.desktop' "$HOME/.bash_profile"; then
         cat << 'EOF' >> "$HOME/.bash_profile"
 
@@ -35,7 +35,7 @@ EOF
 }
 
 install_about() {
-    # "About Arch for Wits" in the app launcher: the disclaimer and credits, opened in a terminal
+    # App launcher entry that shows the disclaimer and credits in a terminal
     install -Dm644 "$REPO_DIR/CREDITS.md" "$HOME/.local/share/a4w/CREDITS.md"
     write_desktop_entry a4w-about "About Arch for Wits" \
         "kitty --title \"About Arch for Wits\" less $HOME/.local/share/a4w/CREDITS.md" \
@@ -43,7 +43,7 @@ install_about() {
 }
 
 setup_folders() {
-    # the usual folders, also listed in Luciole's sidebar (GTK's bookmark file, read by Luciole)
+    # Standard folders, added to Luciole's sidebar through the GTK bookmarks file
     mkdir -p "$HOME/Documents" "$HOME/Downloads" "$HOME/Pictures/wallpapers"
     local bm="$HOME/.config/gtk-3.0/bookmarks" dir
     mkdir -p "$(dirname "$bm")"
@@ -54,7 +54,7 @@ setup_folders() {
 }
 
 setup_shell() {
-    # prompt and fastfetch live in ~/.config/a4w/bashrc (copied by deploy_dotfiles)
+    # The prompt and fastfetch setup is in ~/.config/a4w/bashrc, copied by deploy_dotfiles
     if ! grep -q 'a4w/bashrc\|arch4wits/bashrc' "$HOME/.bashrc" 2>/dev/null; then
         printf '\n# Arch for Wits: prompt and fastfetch\n[[ -f ~/.config/a4w/bashrc ]] && . ~/.config/a4w/bashrc\n' >> "$HOME/.bashrc"
     fi
