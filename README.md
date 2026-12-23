@@ -5,7 +5,7 @@
 > colours of wits.ac.za; the Wits name, logo and brand belong to the University, and no Wits logo
 > is included.
 
-![Drawing of the install: a plain terminal on a fresh Arch install runs bash a4w/install.sh, twelve squares fill up, and the terminal grows into the Arch for Wits desktop](assets/showcase.gif)
+![Animation of the install: a plain terminal on a fresh Arch install runs bash a4w/install.sh, twelve squares fill up and become the WITS logo, and the view pulls back to show the Arch for Wits desktop](assets/showcase.gif)
 
 ## Setup
 To set this up make sure you are not signed in as root user but as a user with sudo privileges. 
