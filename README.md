@@ -5,7 +5,7 @@
 > colours of wits.ac.za; the Wits name, logo and brand belong to the University, and no Wits logo
 > is included.
 
-![A second window opens on the Arch for Wits desktop and the screen splits to fit both, then it closes again. Caption: Windows tile themselves. You don't need to drag them.](assets/showcase.gif)
+![Drawing of the install: a plain terminal on a fresh Arch install runs bash a4w/install.sh, twelve squares fill up, and the terminal grows into the Arch for Wits desktop](assets/showcase.gif)
 
 ## Setup
 To set this up make sure you are not signed in as root user but as a user with sudo privileges. 
