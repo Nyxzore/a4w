@@ -77,12 +77,15 @@ install_aur_packages() {
     for pkg in "${packages[@]}"; do
         info "Installing $pkg from the AUR"
         # PKGEXT=.pkg.tar disables package compression, which is slow for large packages.
-        # --cleanafter removes the build files, which use several GB.
         # The --answer options skip yay's build menus.
-        if ! PKGEXT=.pkg.tar yay -S --needed --noconfirm --cleanafter --answerclean None --answerdiff None "$pkg"; then
+        if ! PKGEXT=.pkg.tar yay -S --needed --noconfirm --answerclean None --answerdiff None "$pkg"; then
             error "Could not install $pkg. Run the script again later, or tell the maintainer."
             rc=1
+            continue
         fi
+        # The sources and built packages use several GB and are not needed once installed.
+        # After a failure they are kept, so the next run does not download them again.
+        rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/yay/${pkg:?}"
     done
     remove_old_ide_launchers
     return $rc
