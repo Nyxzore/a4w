@@ -17,8 +17,10 @@ luciole # file manager
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland # screen sharing
 
+# Fonts: IBM Plex is the system font (config/fontconfig/fonts.conf); Noto covers other languages
+ttf-ibm-plex
+ttf-ibmplex-mono-nerd # terminal and bar font, includes the icons used by fastfetch
 noto-fonts
-ttf-jetbrains-mono-nerd # terminal font, includes the icons used by fastfetch
 noto-fonts-emoji
 fastfetch
 firefox
