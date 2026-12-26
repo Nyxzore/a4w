@@ -28,37 +28,117 @@ control_center_placement = "floating"
 wallpaper_placement      = "floating"
 session_placement        = "floating"
 
-# Transparent bar with three floating widget groups, aligned with the window edges
+# Transparent bar with floating widget groups, styled like kitty.conf: the same font, opacity and
+# rounded corners. The outer groups line up with the window edges.
 [bar.default]
-margin_edge        = 8
+thickness          = 34
+capsule_thickness  = 1.0 # groups fill the height of the bar
+margin_edge        = 10
 margin_ends        = 12 # same as gaps_out in hyprland.lua
 padding            = 0
+widget_spacing     = 10
 background_opacity = 0.0
 shadow             = false
-start  = ["group:left"]
+font_family        = "monospace" # the terminal font, set in fontconfig/fonts.conf
+capsule_radius     = 6 # workspace buttons
+start  = ["group:left", "active_window"]
 center = ["group:middle"]
-end    = ["group:right"]
+end    = ["media", "group:tools", "group:status", "group:power"]
 
 [[bar.default.capsule_group]]
-id      = "left"
-members = ["launcher", "wallpaper", "workspaces"]
-fill    = "surface"
-opacity = 0.88
-padding = 10.0
+id           = "left"
+members      = ["launcher", "wallpaper", "workspaces"]
+fill         = "surface"
+opacity      = 0.94
+radius       = 10
+border       = "outline_variant"
+border_width = 2
+padding      = 12
 
 [[bar.default.capsule_group]]
-id      = "middle"
-members = ["clock"]
-fill    = "surface"
-opacity = 0.88
-padding = 14.0
+id           = "middle"
+members      = ["clock", "date"]
+fill         = "surface"
+opacity      = 0.94
+radius       = 10
+border       = "outline_variant"
+border_width = 2
+padding      = 14
 
 [[bar.default.capsule_group]]
-id      = "right"
-members = ["media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "battery", "control-center", "session"]
-fill    = "surface"
-opacity = 0.88
-padding = 10.0
+id           = "tools"
+members      = ["tray", "clipboard", "notifications"]
+fill         = "surface"
+opacity      = 0.94
+radius       = 10
+border       = "outline_variant"
+border_width = 2
+padding      = 12
+
+[[bar.default.capsule_group]]
+id           = "status"
+members      = ["network", "bluetooth", "volume", "brightness", "battery"]
+fill         = "surface"
+opacity      = 0.94
+radius       = 10
+border       = "outline_variant"
+border_width = 2
+padding      = 12
+
+[[bar.default.capsule_group]]
+id           = "power"
+members      = ["control-center", "session"]
+fill         = "surface"
+opacity      = 0.94
+radius       = 10
+border       = "outline_variant"
+border_width = 2
+padding      = 12
+
+[widget.workspaces]
+active_pill_size = 1.8
+occupied_color   = "surface_container"
+empty_color      = "surface_container"
+
+[widget.clock]
+font_weight = 700
+
+[widget.date]
+type   = "clock"
+format = "{:%a %d %b}"
+color  = "on_surface_variant"
+
+# Title of the focused window, hidden on an empty workspace
+[widget.active_window]
+capsule              = true
+capsule_fill         = "surface"
+capsule_opacity      = 0.94
+capsule_radius       = 10
+capsule_border       = "outline_variant"
+capsule_border_width = 2
+capsule_padding      = 12
+color                = "on_surface_variant"
+
+[widget.media]
+capsule              = true
+capsule_fill         = "surface"
+capsule_opacity      = 0.94
+capsule_radius       = 10
+capsule_border       = "outline_variant"
+capsule_border_width = 2
+capsule_padding      = 12
+max_length           = 140 # leaves space beside the clock on small screens
+hide_when_no_media   = true
+
+# The network name appears when the mouse is over the icon
+[widget.network]
+peek = true
+
+[widget.launcher]
+icon_color = "primary"
+
+[widget.session]
+icon_color = "primary"
 
 # Defining any idle behaviour disables Noctalia's defaults, so all three are defined here
 [idle.behavior.lock]
