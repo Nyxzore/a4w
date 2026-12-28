@@ -1,18 +1,31 @@
 #!/bin/bash
 # Arch for Wits installer: runs the steps defined in lib/ in order.
+# Exit codes: 0 success, 1 a step failed, 129 terminal closed, 130 Ctrl+C, 143 terminated.
 
 if [[ $EUID -eq 0 ]]; then
-    echo "This script must not be run as root"
+    echo "This script must not be run as root" >&2
     exit 1
 fi
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-A4W_TMP="$(mktemp -d)"
-trap 'rm -rf "$A4W_TMP"' EXIT
+A4W_TMP="$(mktemp -d)" || { echo "Could not create a temporary folder. Is the disk full?" >&2; exit 1; }
+
+cleanup() {
+    # pkill -P also stops the sudo loop's sleep process
+    [[ -n $sudo_pid ]] && { pkill -P "$sudo_pid"; kill "$sudo_pid" 2>/dev/null; }
+    # The negative PID stops fetch_aur_sources with all its child processes
+    [[ -n $fetch_pid ]] && kill -- "-$fetch_pid" 2>/dev/null
+    rm -rf "$A4W_TMP"
+}
+trap cleanup EXIT
+# bash ignores Ctrl+C if the running command handles it and exits normally, so exit explicitly
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 for lib in "$REPO_DIR"/lib/*.sh; do
     # shellcheck source=/dev/null
-    source "$lib"
+    source "$lib" || { echo "Could not load $lib. Download the installer again." >&2; exit 1; }
 done
 
 # Request sudo access before the long-running steps
@@ -27,11 +40,8 @@ failed=()
 
 # Refresh the cached sudo credentials every minute to avoid repeated password prompts
 while sleep 60 && kill -0 "$$"; do sudo -n -v; done >/dev/null 2>&1 & sudo_pid=$!
-# pkill -P also stops the loop's sleep process
-# The negative PID stops fetch_aur_sources with all its child processes
-trap 'pkill -P "$sudo_pid"; kill "$sudo_pid" 2>/dev/null; kill -- "-$fetch_pid" 2>/dev/null; rm -rf "$A4W_TMP"' EXIT
 
-# setsid gives the background job its own process group, which the EXIT trap uses to stop it
+# setsid gives the background job its own process group, which cleanup uses to stop it
 export REPO_DIR
 export -f read_packages fetch_aur_sources
 setsid bash -c fetch_aur_sources >"$A4W_TMP/aur-fetch.log" 2>&1 & fetch_pid=$!

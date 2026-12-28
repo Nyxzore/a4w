@@ -1,11 +1,13 @@
 # Shared helpers, sourced by install.sh (expects REPO_DIR and A4W_TMP to be set)
 
 info()  { echo -e "\e[32m$*\e[0m"; }
-error() { echo -e "\e[31m$*\e[0m"; }
+error() { echo -e "\e[31m$*\e[0m" >&2; }
 
-# Print every package listed in the given files, without comments or blank lines
+# Print every package listed in the given files, without comments or blank lines.
+# Fails if a file cannot be read, or if none are given, because awk would then read from the terminal.
 read_packages() {
-    sed 's/#.*//' "$@" | awk 'NF { print $1 }'
+    (($#)) || return 1
+    awk '{ sub(/#.*/, "") } NF { print $1 }' "$@"
 }
 
 # Copy src to dest, keeping a .bak of dest first if it exists and differs

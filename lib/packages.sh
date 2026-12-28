@@ -15,6 +15,8 @@ install_packages() {
     local lists packages
     mapfile -t lists < <(find "$REPO_DIR/packages" -name '*.txt' ! -name aur.txt | sort)
     mapfile -t packages < <(read_packages "${lists[@]}")
+    # mapfile hides a failure of read_packages; $! is its process ID
+    wait "$!" || { error "Could not read the package lists in $REPO_DIR/packages. Download the installer again."; exit 1; }
     # Update the keyring first: an outdated one makes the upgrade fail with "unknown trust".
     # -Sy also refreshes the package databases, so the upgrade below only needs -Su.
     sudo pacman -Sy --needed archlinux-keyring || { error "Could not refresh the keyring. Run this script again later."; exit 1; }
@@ -74,11 +76,14 @@ wait_for_aur_sources() {
 install_aur_packages() {
     local packages pkg rc=0
     mapfile -t packages < <(read_packages "$REPO_DIR/packages/aur.txt")
+    wait "$!" || { error "Could not read $REPO_DIR/packages/aur.txt. Download the installer again."; return 1; }
     for pkg in "${packages[@]}"; do
         info "Installing $pkg from the AUR"
         # PKGEXT=.pkg.tar disables package compression, which is slow for large packages.
         # The --answer options skip yay's build menus.
-        if ! PKGEXT=.pkg.tar yay -S --needed --noconfirm --answerclean None --answerdiff None "$pkg"; then
+        # yay exits 0 when the package does not exist, so pacman -Q checks that it was installed.
+        if ! PKGEXT=.pkg.tar yay -S --needed --noconfirm --answerclean None --answerdiff None "$pkg" ||
+            ! pacman -Q "$pkg" >/dev/null; then
             error "Could not install $pkg. Run the script again later, or tell the maintainer."
             rc=1
             continue
